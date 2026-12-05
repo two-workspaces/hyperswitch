@@ -27,6 +27,7 @@ while (my $c = $server->accept) {
     my ($status, $json) = (defined $path && $path =~ m{^/experiment-config(\?|$)})
       ? ('200 OK', '{"experiments":[],"experiment_groups":[]}')
       : ('404 Not Found', '{"message":"no Superposition server here; using the bundled seed file"}');
+    print STDERR "superposition stub: $line" if $ENV{STUB_DEBUG};
     print $c "HTTP/1.1 $status\r\nContent-Type: application/json\r\nLast-Modified: Thu, 01 Jan 2026 00:00:00 GMT\r\n"
            . "Content-Length: " . length($json) . "\r\nConnection: close\r\n\r\n$json";
     alarm 0;
