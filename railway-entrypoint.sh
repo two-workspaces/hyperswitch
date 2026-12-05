@@ -119,6 +119,13 @@ diesel migration run --migration-dir /railway/migrations --config-file /railway/
 }
 grep -c '^Running migration' /tmp/migrate.log | sed 's/^/railway: migrations applied now: /'
 
+# Since v1.131.0 the router refuses to start without a payment_callback policy in the configs
+# table, and no migration adds one (upstream's CI inserts it from .github/data). A fresh
+# install has no older payment flows to drain, so start at "enforced": every payment callback
+# URL carries a single-use token. Never overwrite a policy someone set later.
+q -c "insert into configs (key, config) values ('payment_callback', '{\"mode\":\"enforced\"}') on conflict (key) do nothing" \
+  || notice "Could not add the payment_callback policy to the configs table; the deploy logs show why."
+
 # The keys encrypt merchant data, API keys and sign-in settings. Remember their fingerprints
 # and refuse to start with different ones, which would make the old data unreadable.
 q -c 'create table if not exists railway_hyperswitch (name text primary key, value text not null, created_at timestamptz not null default now())' \
