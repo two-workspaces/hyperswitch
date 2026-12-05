@@ -4,6 +4,7 @@
 # request (the file fallback holds config but no experiments), so this answers POST
 # /experiment-config with "no experiments" and everything else with 404; the router then
 # reads config from the release's bundled superposition_seed.toml, as upstream intends.
+# The SDK parses Last-Modified as RFC 3339 (smithy DateTimeWithOffset), not an HTTP date.
 use strict;
 use warnings;
 use IO::Socket::INET;
@@ -28,7 +29,7 @@ while (my $c = $server->accept) {
       ? ('200 OK', '{"experiments":[],"experiment_groups":[]}')
       : ('404 Not Found', '{"message":"no Superposition server here; using the bundled seed file"}');
     print STDERR "superposition stub: $line" if $ENV{STUB_DEBUG};
-    print $c "HTTP/1.1 $status\r\nContent-Type: application/json\r\nLast-Modified: Thu, 01 Jan 2026 00:00:00 GMT\r\n"
+    print $c "HTTP/1.1 $status\r\nContent-Type: application/json\r\nLast-Modified: 2026-01-01T00:00:00Z\r\n"
            . "Content-Length: " . length($json) . "\r\nConnection: close\r\n\r\n$json";
     alarm 0;
   };
