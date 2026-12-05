@@ -117,9 +117,10 @@ q -c 'create table if not exists railway_hyperswitch (name text primary key, val
   || notice "Could not create the railway_hyperswitch table in Postgres; the deploy logs show why."
 for v in MASTER_ENC_KEY API_KEY_HASH_KEY USER_AUTH_ENCRYPTION_KEY; do
   fp="$(printf '%s' "${!v}" | tr 'A-F' 'a-f' | sha256sum | cut -c1-16)"
-  q -v n="$v" -v fp="$fp" -c "insert into railway_hyperswitch (name, value) values (:'n', :'fp') on conflict (name) do nothing" \
+  # psql only substitutes :'n' in SQL read from stdin, not in -c.
+  q -v n="$v" -v fp="$fp" <<< "insert into railway_hyperswitch (name, value) values (:'n', :'fp') on conflict (name) do nothing" \
     || notice "Could not save the key fingerprints in Postgres; the deploy logs show why."
-  [ "$(q -v n="$v" -c "select value from railway_hyperswitch where name = :'n'")" = "$fp" ] \
+  [ "$(q -v n="$v" <<< "select value from railway_hyperswitch where name = :'n'")" = "$fp" ] \
     || notice "$v is not the key this database was created with, so the data it encrypted could not be read. Put the original value back (the deploy logs of the first deploy and your Railway variable history have it). To start over with an empty database instead, delete the Postgres volume."
 done
 

@@ -3,5 +3,6 @@
   "short_name": "Hyperswitch Server",
   "description": "Open-source payments switch: one API for Stripe, Adyen, PayPal, 100+ more",
   "category": "Other",
-  "image": "https://raw.githubusercontent.com/two-workspaces/hyperswitch/main/icon.png"
+  "image": "https://raw.githubusercontent.com/two-workspaces/hyperswitch/main/icon.png",
+  "id": "2a6c99a6-d27b-4436-be58-02dd019a5ac7"
 }

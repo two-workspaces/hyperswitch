@@ -147,6 +147,11 @@
     "image": "juspaydotin/hyperswitch-control-center:v1.40.0"
    },
    "variables": {
+    "PORT": {
+     "defaultValue": "9000",
+     "description": "Port the Control Center listens on (fixed by upstream); Railway's healthcheck and domain use it.",
+     "isOptional": false
+    },
     "default__endpoints__api_url": {
      "defaultValue": "https://${{Hyperswitch.RAILWAY_PUBLIC_DOMAIN}}",
      "description": "Address of the Hyperswitch API the browser talks to. Set it to the API's custom domain when you add one.",
