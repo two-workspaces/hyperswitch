@@ -20,6 +20,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && curl -fsSL "https://github.com/diesel-rs/diesel/releases/download/${DIESEL_VERSION}/diesel_cli-x86_64-unknown-linux-gnu.tar.xz" \
     | tar xJ -C /diesel --strip-components=1 \
  && test -f /src/migrations/00000000000000_diesel_initial_setup/up.sql && test -x /diesel/diesel
+# v1.131.0's Superposition seed gives flow_name and merchant_connector_id the same position
+# (21), so the router can't parse it and panics at start when there is no Superposition
+# server. Upstream main moved flow_name to 22; do the same. Once a release has the fix the
+# grep finds nothing to change and the build goes on.
+RUN f=/src/config/superposition_seed.toml; \
+    if grep -q '^flow_name = { position = 21,' "$f" && grep -q '^merchant_connector_id = { position = 21,' "$f"; then \
+      sed -i 's/^flow_name = { position = 21,/flow_name = { position = 22,/' "$f"; fi; \
+    test "$(grep -o '^[a-z_A-Z]* = { position = [0-9]*' "$f" | awk '{print $NF}' | sort | uniq -d)" = ""
 
 FROM juspaydotin/hyperswitch-router:${HS_VERSION}-standalone
 USER root
