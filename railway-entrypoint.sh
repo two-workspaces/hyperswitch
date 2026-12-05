@@ -84,12 +84,13 @@ export ROUTER__SERVER__WORKERS="$WORKERS" ROUTER__SERVER__HOST=0.0.0.0 ROUTER__S
 export ROUTER__LOG__TELEMETRY__METRICS_ENABLED=false ROUTER__LOG__TELEMETRY__TRACES_ENABLED=false
 export ROUTER__LOG__CONSOLE__LEVEL="${LOG_LEVEL:-WARN}"
 # No Superposition service: the router reads the release's seed file for config, and a stub
-# on 127.0.0.1 answers the experiments request it insists on (superposition-stub/cgi-bin/sp).
+# on 127.0.0.1 answers the experiments request it insists on (superposition-stub.pl).
 # Polling once a day: nothing behind the stub ever changes.
 if [ -z "${ROUTER__SUPERPOSITION__ENDPOINT:-}" ]; then
-  busybox httpd -p 127.0.0.1:8090 -h /railway/superposition-stub -u app:app \
-    || notice "Could not start the local Superposition stub; the deploy logs show why."
-  export ROUTER__SUPERPOSITION__ENDPOINT=http://127.0.0.1:8090/cgi-bin/sp \
+  setpriv --reuid=app --regid=app --init-groups perl /railway/superposition-stub.pl 8090 &
+  sleep 0.3
+  kill -0 $! 2>/dev/null || notice "Could not start the local Superposition stub; the deploy logs show why."
+  export ROUTER__SUPERPOSITION__ENDPOINT=http://127.0.0.1:8090 \
          ROUTER__SUPERPOSITION__POLLING_INTERVAL_MILLISECONDS=86400000
 fi
 export ROUTER__SUPERPOSITION__BACKUP_FILE_PATH=/local/config/superposition_seed.toml

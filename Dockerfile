@@ -39,7 +39,7 @@ COPY --from=src /src/migrations /railway/migrations
 COPY --from=src /src/config/docker_compose.toml /local/config/docker_compose.toml
 COPY --from=src /src/config/superposition_seed.toml /local/config/superposition_seed.toml
 COPY --chmod=0755 railway-entrypoint.sh /railway/railway-entrypoint.sh
-COPY --chmod=0755 superposition-stub/cgi-bin/sp /railway/superposition-stub/cgi-bin/sp
+COPY --chmod=0755 superposition-stub.pl /railway/superposition-stub.pl
 # An empty diesel.toml, so `diesel migration run` doesn't try to regenerate schema.rs.
 RUN touch /railway/diesel.toml && mkdir -p /local/bin/files && chown app:app /local/bin/files
 WORKDIR /local/bin
