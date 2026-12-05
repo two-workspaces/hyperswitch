@@ -136,7 +136,7 @@ for v in MASTER_ENC_KEY API_KEY_HASH_KEY USER_AUTH_ENCRYPTION_KEY; do
   q -v n="$v" -v fp="$fp" <<< "insert into railway_hyperswitch (name, value) values (:'n', :'fp') on conflict (name) do nothing" \
     || notice "Could not save the key fingerprints in Postgres; the deploy logs show why."
   [ "$(q -v n="$v" <<< "select value from railway_hyperswitch where name = :'n'")" = "$fp" ] \
-    || notice "$v is not the key this database was created with, so the data it encrypted could not be read. Put the original value back (the deploy logs of the first deploy and your Railway variable history have it). To start over with an empty database instead, delete the Postgres volume."
+    || notice "$v is not the key this database was created with, so the data it encrypted could not be read. Put the original value back. To start over with an empty database instead, delete the Postgres volume."
 done
 
 run_router() { setpriv --reuid=app --regid=app --init-groups "$@" /local/bin/router -f /local/config/docker_compose.toml; }
